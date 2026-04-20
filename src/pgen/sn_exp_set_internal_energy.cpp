@@ -132,7 +132,7 @@ prefactor = Mej / (8 * 3.14159 * std::pow(v0 * t0, 3));
           // ejecta profile
           v = vmax*r/Rej;
           rho = prefactor * std::exp(-v / v0);
-          pres = gasEntropy * std::pow(rho,1.6666666666667);
+          pres = (gammagas - 1.0) * rho * (0.5 * v * v * 1.0e-2); // Set internal energy to 1/2 rho v^2 * 10^-2
           phydro->u(IDN,k,j,i) = rho;
           phydro->u(IM1,k,j,i) = rho*v;
           phydro->u(IEN,k,j,i) = pres/(gammagas-1.0) + 0.5*rho*v*v;
@@ -198,7 +198,7 @@ void SNInnerX1(MeshBlock *pmb, Coordinates *pco, AthenaArray<Real> &prim, FaceFi
   prefactor = Mej / (8 * 3.14159 * std::pow(v0 * (time + t0), 3));
   //rho = prefactor*std::exp(-vel*vel/v0sq)*std::pow(time+t0,-3.0);
   rho = prefactor*std::exp(-vel/v0);
-  pres = gasEntropy * std::pow(rho,1.6666666666667);
+  pres = (gammagas - 1.0) * rho * (0.5 * vel * vel * 1.0e-2); // Set internal energy to 1/2 rho v^2 * 10^-2`
 
   if ( Rej==0.0 || Eej==0.0 || Mej==0.0 || vmax==0.0 ) {
     std::stringstream msg;
