@@ -1,0 +1,104 @@
+<comment>
+problem   = sn
+reference =
+configure = --prob=sn_exp_AMR_s_table --coord=spherical-polar
+
+<job>
+problem_id  = wt      # problem ID: basename of output filenames
+
+<output1>
+file_type   = hdf5       # VTK data dump
+variable    = prim      #
+dt          = 1.0    # time increment between outputs
+cartesian_vector = false
+
+#<output2>
+#file_type   = rst
+#dt          = 5.0     # choose how often to write restart files 
+
+<time>
+cfl_number  = 0.3       # The Courant, Friedrichs, & Lewy (CFL) Number
+nlim        = -1        # cycle limit, generally -1 (to run until end)
+tlim        = 1000.0      # time limit
+integrator  = vl2       # time integration algorithm
+xorder      = 2         # order of spatial reconstruction
+ncycle_out  = 1.0         # interval for stdout summary info
+
+<mesh>
+nx1         = 2160             # Number of zones in X1-direction
+x1min       = 0.9e10            # minimum value of X1
+x1max       = 7.5e11            # maximum value of X1
+ix1_bc      = user          # Inner-X1 boundary condition flag
+ox1_bc      = user      # Outer-X1 boundary condition flag
+x1rat       = 1.0013       # non-uniform grid ratio
+
+nx2         = 200            # Number of zones in X2-direction
+x2min       = 1.0e-3            # minimum value of X2 (chnaged from 0 for AMR)
+x2max       = 1.4  #6.2831853071795862   # maximum value of X2
+ix2_bc      = reflecting  #polar  # Inner-X2 boundary condition flag, (changed from polar for AMR)
+ox2_bc      = outflow       # Outer-X2 boundary condition flag
+
+nx3         = 20              #originally 10 Number of zones in X3-direction
+x3min       = 0.0           # minimum value of X3
+x3max       = 6.2831853071795862            # maximum value of X3
+ix3_bc      = periodic       # Inner-X3 boundary condition flag
+ox3_bc      = periodic       # Outer-X3 boundary condition flag
+
+refinement = none #adaptive
+numlevel   = 1 #3
+#derefine_count = 5
+
+<meshblock>
+nx1 = 72
+nx2 = 40
+nx3 = 20
+
+<hydro>
+gamma       = 1.66666666667 # gamma of 5/3 attempt, gamma = C_p/C_v
+pfloor      = 1.0e-2 #5.0e6
+dfloor      = 1.0e-11 #1.0e-7 originally
+
+
+<problem>
+Rejecta	    = 0.9e10
+Eejecta	    = 0.97e51
+Mejecta	    = 1.789623e33
+vmax        = 9.0e9 #2.53e9
+rho0        = 1.0e-10 #test: changing rho floor also to see if anything changes
+vel0        = 0.0
+p0          = 10.0 #5.0e6
+diode       = true
+gasEntropy  = 1.7e14 #trying new entropy value
+
+# New high-velocity-tail fit parameters (all in cgs / seconds)
+# rho(v,t) = (t0_tail / t_phys)^3 * rho0_tail * exp( -(v - v0_tail)/vc_tail ), v = r/t_phys
+v0_tail     = 1.2e9           # characteristic velocity scale [cm/s]
+vc_tail     = 1.3e8           # exponential scale in velocity [cm/s]
+t0_tail     = 5.0            # fit epoch [s]
+rho0_tail   = 10.4          # normalization at t = t0_tail [g/cm^3] (from fit)
+
+t_phys_floor = 1.0           # minimum physical time allowed [s]
+t_phys0 = 2.0			#offset from physical time 
+
+#T0_tail     = 1.30e7     # K at Tref_tail
+#Tv0_tail    = 1.39e9     # cm/s
+#Tvc_tail    = 7.53e8     # cm/s
+#Tref_tail   = 5.0        # s
+
+s0_fit       = 3.63e7
+s1_fit       = 0.531
+
+smallDt     = 1.0e-4
+largeDt     = 1.0e2
+smallDtDuration = 1.0e-2
+
+boundary_center_x1 = 1.88616e10
+boundary_center_x2 = 0.0
+boundary_center_x3 = 0.0
+boundary_radius    = 5.568e9
+
+refine_drho_frac = 0.8 #trying new values for AMR
+refine_dej_jump  = 0.5
+
+use_temperature_table = true
+temperature_table_file = helmeos_injection_temperature_table.txt
