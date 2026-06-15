@@ -1,0 +1,120 @@
+<comment>
+problem   = hard target struck by homologous SN ejecta, frozen to a steady high-velocity wind
+reference = combines the ejecta model of sn_exp_AMR_s_table2 with the hard-target gravity of hardtarget_wind
+configure = --prob=hardtarget_frozen_ejecta --coord=spherical_polar (+ your eos/scalar/mpi/hdf5 flags)
+
+<job>
+problem_id  = wt  
+
+<output1>
+file_type   = hdf5
+variable    = prim
+dt          = 1.0
+cartesian_vector = false
+
+#<output2>
+#file_type   = rst
+#dt          = 5.0
+
+<time>
+cfl_number  = 0.3
+nlim        = -1
+tlim        = 1000.0
+integrator  = vl2
+xorder      = 2
+ncycle_out  = 1.0
+
+<mesh>
+nx1         = 2160            # Number of zones in X1-direction
+x1min       = 0.9e10           # minimum value of X1
+x1max       = 7.5e11          # maximum value of X1
+ix1_bc      = user           # Inner-X1 boundary condition flag (ejecta injection)
+ox1_bc      = user           # Outer-X1 boundary condition flag (outflow + diode)
+x1rat       = 1.0013         # non-uniform (logarithmic) grid ratio
+
+nx2         = 200            # Number of zones in X2-direction
+x2min       = 1.0e-3         # minimum value of X2
+x2max       = 1.4            # maximum value of X2
+ix2_bc      = reflecting     # Inner-X2 boundary condition flag
+ox2_bc      = outflow        # Outer-X2 boundary condition flag
+
+nx3         = 20             # Number of zones in X3-direction
+x3min       = 0.0            # minimum value of X3
+x3max       = 6.2831853071795862  # maximum value of X3
+ix3_bc      = periodic       # Inner-X3 boundary condition flag
+ox3_bc      = periodic       # Outer-X3 boundary condition flag
+
+# Set refinement = adaptive to activate the hard-target / bow-shock refinement function.
+refinement  = none
+numlevel    = 1
+#derefine_count = 5
+
+<meshblock>
+nx1 = 72
+nx2 = 40
+nx3 = 20
+
+<hydro>
+gamma       = 1.66666666667
+pfloor      = 1.0e-2
+dfloor      = 1.0e-15
+
+<problem>
+# --- ambient initial domain ---
+# The whole active mesh is initialized to this state; ejecta enters only through ix1.
+rho0        = 1.0e-12
+p0          = 10.0
+diode       = true
+gasEntropy  = 1.7e14          # unused by this pgen; kept for input compatibility
+
+# --- homologous ejecta model (injected at the inner-x1 boundary) ---
+Rejecta     = 0.9e10
+Eejecta     = 0.97e51
+Mejecta     = 1.789623e33
+vmax        = 9.0e9           # maximum (capped) homologous injection velocity [cm/s]
+
+v_c         = 1.2e8           # velocity-tail e-folding scale for the density fit
+rho_0       = 3.49e7          # density normalization of the homologous fit
+
+t_phys_floor = 1.0            # minimum physical time allowed in the fit [s]
+t_phys0      = 2.0            # physical time at simulation t=0 [s]
+
+s0_fit       = 3.63e7         # specific-entropy fit intercept
+s1_fit       = 0.531          # specific-entropy fit slope (per unit velocity)
+
+# --- freeze-to-steady-state ---
+# Once the declining homologous injection velocity reaches v_freeze, the inner-boundary
+# state is frozen and held constant, so the flow relaxes to a steady, constant-velocity
+# wind. Choose v_freeze ~ 5-10x the target escape velocity
+#  
+# and keep v_freeze < vmax so the freeze condition is actually reached.
+v_freeze     = 1.0e9         
+
+# --- temperature/EOS for the injected ejecta ---
+# Set use_temperature_table = true and provide a table to use tabulated T(t) instead of
+# the entropy fit. Table columns: time[s] velocity[cm/s] temperature[K].
+use_temperature_table  = true
+temperature_table_file = helmeos_injection_temperature_table2.txt
+
+# --- gravity of the hard target: GM_target = G * 0.4 Msun, cgs ---
+GM_target   = 5.31e25
+grav_soft   = 5.568e8
+cfl_grav    = 0.3
+
+# --- hard-target sphere ---
+# Spherical-polar center coordinates: x1=r, x2=theta, x3=phi.
+# theta=0 places the target center on the polar axis.
+boundary_center_x1 = 1.88616e10
+boundary_center_x2 = 0.0
+boundary_center_x3 = 0.0
+boundary_radius    = 5.568e9  
+
+# --- boundary/timestep controls ---
+smallDt          = 1.0e-4
+largeDt          = 1.0e2
+smallDtDuration  = 1.0e-2
+
+# --- AMR: hard-target / bow-shock neighborhood (used when refinement = adaptive) ---
+refine_drho_frac           = 0.2
+refine_target_force_radius = 1.11885e9   # 1.5 * boundary_radius
+refine_target_radius       = 2.9836e9    # 4.0 * boundary_radius
